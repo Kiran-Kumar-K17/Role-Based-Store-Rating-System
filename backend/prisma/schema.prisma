@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+  STORE_OWNER
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(60)
+  email        String    @unique @db.VarChar(255)
+  password     String
+  address      String    @db.VarChar(400)
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  ratings      Rating[]
+  stores       Store[]   // For store owners
+  createdStores Store[]  @relation("StoreCreator")
+}
+
+model Store {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(100)
+  email        String    @db.VarChar(255)
+  address      String    @db.VarChar(400)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  ownerId      Int       // User who owns this store (must be STORE_OWNER role)
+  owner        User      @relation(fields: [ownerId], references: [id])
+  createdBy    Int       // Admin who created this store
+  creator      User      @relation("StoreCreator", fields: [createdBy], references: [id])
+  
+  ratings      Rating[]
+}
+
+model Rating {
+  id           Int       @id @default(autoincrement())
+  rating       Int       // 1-5
+  userId       Int
+  storeId      Int
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  user         User      @relation(fields: [userId], references: [id])
+  store        Store     @relation(fields: [storeId], references: [id])
+  
+  @@unique([userId, storeId]) // One rating per user per store
+}

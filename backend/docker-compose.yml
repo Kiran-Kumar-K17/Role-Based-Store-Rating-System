@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: store-rating-db
+    restart: always
+    environment:
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: store_rating
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
