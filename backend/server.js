@@ -2,23 +2,25 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import app from "./src/app.js";
+import { testConnection } from "./src/config/database.js";
 import { PrismaClient } from "@prisma/client";
 dotenv.config();
 
 const prisma = new PrismaClient();
 const PORT = process.env.PORT || 5000;
 
-async function testConnection() {
-  try {
-    await prisma.$connect();
-    console.log("Database connected successfully");
-  } catch (error) {
-    console.error("Database connection failed:", error);
+const startServer = async () => {
+  const isConnected = await testConnection();
+
+  if (!isConnected) {
+    console.error("Failed to connect to database. Server will not start.");
     process.exit(1);
   }
-}
-testConnection();
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+  });
+};
+
+startServer();

@@ -4,13 +4,15 @@ services:
     container_name: store-rating-db
     restart: always
     environment:
-      POSTGRES_USER: devuser
-      POSTGRES_PASSWORD: password123
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
       POSTGRES_DB: store_rating
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    command: >
+      postgres -c 'max_connections=100'
 
 volumes:
   postgres_data:
